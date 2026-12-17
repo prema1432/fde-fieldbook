@@ -9,9 +9,9 @@
   --text: #10241d;
   --muted: #5a7066;
   --muted-light: #3e574d;
-  --accent: #0b8f63;
-  --accent-soft: rgba(11, 143, 99, 0.1);
-  --blue: #2f6fdb;
+  --accent: #07714d;
+  --accent-soft: rgba(7, 113, 77, 0.1);
+  --blue: #235dbb;
   --orange: #b86a0d;
   --danger: #c63f3f;
   --shadow: 0 18px 50px rgba(16, 36, 29, 0.1);
@@ -103,7 +103,7 @@ body {
 .lab-input::placeholder,
 .text-input::placeholder,
 .code-editor::placeholder {
-  color: #8ba097;
+  color: #5f786e;
 }
 
 .lab-textarea:focus,
@@ -358,7 +358,7 @@ body {
 }
 
 .pin-input::placeholder {
-  color: #9aafa6;
+  color: #5f786e;
 }
 
 .pin-error {
@@ -416,8 +416,8 @@ body {
 }
 
 .track-card-static.senior .static-dot {
-  border-color: #2f6fdb;
-  background: #2f6fdb;
+  border-color: #235dbb;
+  background: #235dbb;
 }
 
 .track-card-static .track-detail {
@@ -443,7 +443,7 @@ body {
 .readiness-tag {
   border-color: rgba(11, 143, 99, 0.25);
   background: var(--accent-soft);
-  color: #087a53;
+  color: var(--accent);
 }
 
 .readiness-foot {
@@ -486,7 +486,7 @@ body {
 }
 
 .sprint-step-icon.build {
-  color: #2f6fdb;
+  color: #235dbb;
   background: rgba(47, 111, 219, 0.1);
 }
 
@@ -557,7 +557,7 @@ body {
 }
 
 .module-number {
-  color: rgba(13, 38, 31, 0.16);
+  color: rgba(13, 38, 31, 0.24);
 }
 
 .module-weeks,
@@ -659,7 +659,7 @@ body {
 }
 
 .track-banner.track-senior .eyebrow {
-  color: #2f6fdb;
+  color: #235dbb;
 }
 
 .story-card {
@@ -790,7 +790,7 @@ body {
 }
 
 .depth-card.depth-senior .eyebrow {
-  color: #2f6fdb;
+  color: #235dbb;
 }
 
 .depth-number {
@@ -813,7 +813,7 @@ body {
 }
 
 .depth-list li > span {
-  color: #7f958c;
+  color: #5a7066;
 }
 
 .depth-list li strong {
@@ -830,7 +830,7 @@ body {
 }
 
 .lens-callout .eyebrow {
-  color: #2f6fdb;
+  color: #235dbb;
 }
 
 .lens-callout p {
@@ -1102,6 +1102,18 @@ body {
   background: #ffffff;
 }
 
+.prompt-block > span {
+  color: #4f675d;
+}
+
+.prompt-block.block-user > span {
+  color: #9a5b0e;
+}
+
+.prompt-block.block-output-contract > span {
+  color: #235dbb;
+}
+
 .prompt-block pre {
   border-left-color: rgba(11, 143, 99, 0.35);
   background: #ffffff;
@@ -1130,9 +1142,14 @@ body {
 .editor-foot,
 .quiz-question,
 .quiz-option,
+.retry-attempt,
 .bucket-actions {
   border-color: var(--line);
   background: #f8fbf9;
+}
+
+.calc-result p {
+  color: #4f675d;
 }
 
 .check-list strong,
@@ -1267,7 +1284,7 @@ body {
 .choice-result.neutral .choice-result-icon,
 .choice-result.neutral h4,
 .entity-summary {
-  color: #2f6fdb;
+  color: #235dbb;
 }
 
 .calc-result.good {
@@ -1304,7 +1321,7 @@ body {
 .entity-avatar {
   border-color: rgba(47, 111, 219, 0.22);
   background: rgba(47, 111, 219, 0.1);
-  color: #2f6fdb;
+  color: #235dbb;
 }
 
 .entity-cluster-body span {
@@ -1448,8 +1465,8 @@ body {
 }
 
 .quiz-option.selected .option-letter {
-  border-color: #2f6fdb;
-  background: #2f6fdb;
+  border-color: #235dbb;
+  background: #235dbb;
   color: #ffffff;
 }
 
@@ -1504,4 +1521,89 @@ body {
 
 .passed-note {
   color: var(--accent);
+}
+
+/* Keep dimmed, disabled and secondary states readable on light surfaces */
+.btn:disabled {
+  opacity: 0.72;
+}
+
+.btn-primary:disabled {
+  border-color: var(--line);
+  background: #dcefe6;
+  box-shadow: none;
+  color: #476158;
+  opacity: 1;
+}
+
+.icon-btn:disabled {
+  opacity: 0.55;
+}
+
+.topic-tab-text small {
+  color: #4f675d;
+  opacity: 1;
+}
+
+.topic-tab.active .topic-tab-text small {
+  color: #3e574d;
+}
+
+.topic-tab-status {
+  color: #5a7066;
+}
+
+.quiz-option.muted {
+  background: #f8fbf9;
+  color: #476158;
+  opacity: 1;
+}
+
+.quiz-option.muted .option-letter {
+  border-color: var(--line);
+  background: #eef4f1;
+  color: #476158;
+}
+
+.loop-chip span {
+  color: #4f675d;
+  opacity: 1;
+}
+
+.loop-chip.active span {
+  color: #ffffff;
+  opacity: 1;
+}
+
+.bar-row.dim {
+  background: #f4f7f6;
+  opacity: 1;
+}
+
+.bar-row.dim .bar-fill {
+  opacity: 0.55;
+}
+
+.token-chip em {
+  color: #4f675d;
+  opacity: 1;
+}
+
+.token-chip.punct em {
+  color: #8a4f0a;
+}
+
+.char-index {
+  opacity: 1;
+}
+
+.window-char.past:not(.in) {
+  color: #5a7066;
+  opacity: 1;
+}
+
+.flow-arrow,
+.breadcrumb > svg,
+.os-strip > svg {
+  color: #5a7066;
 }
