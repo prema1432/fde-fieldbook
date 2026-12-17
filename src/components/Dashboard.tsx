@@ -16,20 +16,17 @@ import {
   Handshake,
   PlayCircle,
   Server,
-  SlidersHorizontal,
   Sparkles,
   Target,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
-import type { CourseModule, Profile, Progress, Track } from '../data/types';
+import type { CourseModule, Profile, Progress } from '../data/types';
 import {
   getPath,
   goalLabel,
-  goalShort,
   moduleProgress,
   modules,
   totalTopics,
-  trackLabel,
   TRACKS,
   type Recommendation,
 } from '../data/course';
@@ -53,8 +50,6 @@ interface DashboardProps {
   recommendation: Recommendation | null;
   onStartTopic: (rec: Recommendation) => void;
   onOpenModule: (moduleIndex: number, topicId?: string) => void;
-  onSetTrack: (track: Track) => void;
-  onEditProfile: () => void;
 }
 
 export function Dashboard({
@@ -63,10 +58,9 @@ export function Dashboard({
   recommendation,
   onStartTopic,
   onOpenModule,
-  onSetTrack,
-  onEditProfile,
 }: DashboardProps) {
-  const path = getPath(profile);
+  const earlyPath = getPath({ ...profile, track: 'early' });
+  const seniorPath = getPath({ ...profile, track: 'senior' });
   const completedCount = progress.completed.length;
   const percent = Math.round((completedCount / totalTopics) * 100);
   const quizEntries = Object.values(progress.quiz);
@@ -76,13 +70,6 @@ export function Dashboard({
   const playgroundCount = progress.playgrounds.length;
   const ringRadius = 62;
   const ringCircumference = 2 * Math.PI * ringRadius;
-
-  const lede =
-    profile.track === 'early'
-      ? `Hi ${profile.name}. Build your foundation first: strong LLM and backend habits, then real retrieval, agents and client conversations. This route is tuned for “${goalShort(profile.goal)}”.`
-      : `Hi ${profile.name}. Lead from the first call: scope the real problem, choose the architecture, then go deep where the client needs it. This route is tuned for “${goalShort(profile.goal)}”.`;
-
-  const firstThree = path.slice(0, 3);
 
   return (
     <div className="dashboard">
@@ -96,7 +83,11 @@ export function Dashboard({
             <br />
             to <span className="grad-text">deployed.</span>
           </h1>
-          <p className="hero-lede">{lede}</p>
+          <p className="hero-lede">
+            Hi {profile.name}. No profile form and no setup questions. Every module is open with two detailed
+            sections: <strong>Before 6 years</strong> to build the base, and <strong>6+ years</strong> to lead the
+            engagement. Read both, then practice with the live example, playground and quiz.
+          </p>
           <div className="hero-actions">
             {recommendation ? (
               <button type="button" className="btn btn-primary btn-lg" onClick={() => onStartTopic(recommendation)}>
@@ -128,26 +119,19 @@ export function Dashboard({
 
           <div className="track-switch">
             <div className="track-switch-head">
-              <span>Your lens</span>
-              <button type="button" className="text-btn" onClick={onEditProfile}>
-                <SlidersHorizontal size={13} /> Full personalization
-              </button>
+              <span>Both tracks included</span>
+              <span className="track-open-note">No form · everything is open</span>
             </div>
             <div className="track-switch-grid">
               {TRACKS.map((track) => (
-                <button
-                  key={track.id}
-                  type="button"
-                  className={`track-card ${profile.track === track.id ? 'active' : ''}`}
-                  aria-pressed={profile.track === track.id}
-                  onClick={() => onSetTrack(track.id)}
-                >
-                  <span className="track-radio" />
+                <div key={track.id} className={`track-card track-card-static ${track.id}`}>
+                  <span className="track-radio static-dot" aria-hidden="true" />
                   <span>
                     <strong>{track.label}</strong>
-                    <small>{track.id === 'early' ? 'Build depth first' : 'Lead the engagement'}</small>
+                    <small>{track.headline}</small>
+                    <small className="track-detail">{track.detail}</small>
                   </span>
-                </button>
+                </div>
               ))}
             </div>
           </div>
@@ -159,7 +143,7 @@ export function Dashboard({
             <span className="eyebrow">
               <Target size={13} /> Readiness
             </span>
-            <span className="readiness-tag">{trackLabel(profile.track)}</span>
+            <span className="readiness-tag">Both tracks</span>
           </div>
           <div className="ring-wrap">
             <svg className="ring-svg" viewBox="0 0 160 160" role="img" aria-label={`${percent}% of topics complete`}>
@@ -270,113 +254,117 @@ export function Dashboard({
           ) : (
             <>
               <h2>Every topic is complete. Nice work.</h2>
-            <p className="sprint-summary">
-              Your path is done. Revisit a playground, retake a quiz, or open a module to refresh the story and project brief.
-            </p>
-            <button type="button" className="btn btn-primary" onClick={() => onOpenModule(0, modules[0].topics[0].id)}>
-              Open Module 01 <ArrowRight size={16} />
-            </button>
-          </>
-        )}
-      </article>
-
-      <article className="route-card">
-        <div className="card-head-row">
-          <span className="eyebrow">
-            <BookOpenText size={13} /> Your route
-          </span>
-          <button type="button" className="text-btn" onClick={onEditProfile}>
-            Edit <SlidersHorizontal size={12} />
-          </button>
-        </div>
-        <h2>
-          {path[0].short} <span>first.</span>
-        </h2>
-        <p className="route-copy">
-          {profile.track === 'early'
-            ? 'Modules are ordered to build depth before you lead client conversations.'
-            : 'Modules are ordered to lead with consulting and architecture, then fill technical gaps.'}
-        </p>
-        <div className="route-flow" aria-label="Module order in your path">
-          {path.map((module, index) => (
-            <span key={module.id} className="route-flow-item">
-              <button
-                type="button"
-                className={`route-chip ${index === 0 ? 'first' : ''} ${progress.completed.includes(module.topics[module.topics.length - 1].id) ? 'done' : ''}`}
-                onClick={() => onOpenModule(modules.findIndex((item) => item.id === module.id), module.topics[0].id)}
-                title={module.title}
-              >
-                {String(module.number).padStart(2, '0')}
+              <p className="sprint-summary">
+                Your path is done. Revisit a playground, retake a quiz, or open a module to refresh the story and project brief.
+              </p>
+              <button type="button" className="btn btn-primary" onClick={() => onOpenModule(0, modules[0].topics[0].id)}>
+                Open Module 01 <ArrowRight size={16} />
               </button>
-              {index < path.length - 1 && <ArrowRight size={12} className="route-arrow" />}
+            </>
+          )}
+        </article>
+
+        <article className="route-card">
+          <div className="card-head-row">
+            <span className="eyebrow">
+              <BookOpenText size={13} /> Section-wise routes
             </span>
-          ))}
-        </div>
-        <div className="route-plan">
-          {firstThree.map((module, index) => (
-            <div key={module.id} className="route-plan-row">
-              <span>Week {index + 1}</span>
-              <div>
-                <strong>{module.short}</strong>
-                <small>Project: {module.projectName}</small>
+            <span className="route-open-note">Both open</span>
+          </div>
+          <h2>
+            Before 6 years <span>and 6+ years.</span>
+          </h2>
+          <p className="route-copy">
+            Both routes are shown below. Start with the section that fits you now, then use the other section to
+            stretch your depth.
+          </p>
+          {[
+            { id: 'early' as const, path: earlyPath, copy: 'Build depth before you lead client conversations.' },
+            { id: 'senior' as const, path: seniorPath, copy: 'Lead with consulting and architecture, then fill technical gaps.' },
+          ].map((lane) => {
+            const meta = TRACKS.find((item) => item.id === lane.id);
+            return (
+              <div key={lane.id} className={`route-lane route-lane-${lane.id}`}>
+                <div className="route-lane-head">
+                  <strong>{meta?.label}</strong>
+                  <small>{meta?.short}</small>
+                </div>
+                <p>{lane.copy}</p>
+                <div className="route-flow" aria-label={`Module order for ${meta?.label}`}>
+                  {lane.path.map((module, index) => (
+                    <span key={module.id} className="route-flow-item">
+                      <button
+                        type="button"
+                        className={`route-chip ${index === 0 ? 'first' : ''} ${progress.completed.includes(module.topics[module.topics.length - 1].id) ? 'done' : ''}`}
+                        onClick={() => onOpenModule(modules.findIndex((item) => item.id === module.id), module.topics[0].id)}
+                        title={module.title}
+                      >
+                        {String(module.number).padStart(2, '0')}
+                      </button>
+                      {index < lane.path.length - 1 && <ArrowRight size={12} className="route-arrow" />}
+                    </span>
+                  ))}
+                </div>
               </div>
-            </div>
+            );
+          })}
+        </article>
+      </section>
+
+      <section className="modules-section" id="modules">
+        <div className="section-head">
+          <div>
+            <span className="eyebrow">Curriculum</span>
+            <h2>Eight modules. One deployment mindset.</h2>
+            <p>
+              Every topic has both Before 6 years and 6+ years depth sections, an animated idea, a live example, a
+              checked playground and two MCQs. Every module has a Telugu story and a project.
+            </p>
+          </div>
+          <div className="section-chips">
+            <span>
+              <strong>{modules.length}</strong> modules
+            </span>
+            <span>
+              <strong>{totalTopics}</strong> topics
+            </span>
+            <span>
+              <strong>{totalTopics * 2}</strong> MCQs
+            </span>
+          </div>
+        </div>
+
+        <div className="module-grid">
+          {modules.map((module, index) => (
+            <ModuleCard
+              key={module.id}
+              module={module}
+              index={index}
+              progress={progress}
+              onOpen={() => onOpenModule(index, module.topics[0].id)}
+            />
           ))}
         </div>
-      </article>
-    </section>
+      </section>
 
-    <section className="modules-section" id="modules">
-      <div className="section-head">
+      <section className="os-strip">
         <div>
-          <span className="eyebrow">Curriculum</span>
-          <h2>Eight modules. One deployment mindset.</h2>
-          <p>Every topic has an animated idea, a live example, a checked playground and two MCQs. Every module has a Telugu story and a project.</p>
+          <span>01 · Build</span>
+          <strong>LLMs, APIs, RAG, agents</strong>
         </div>
-        <div className="section-chips">
-          <span>
-            <strong>{modules.length}</strong> modules
-          </span>
-          <span>
-            <strong>{totalTopics}</strong> topics
-          </span>
-          <span>
-            <strong>{totalTopics * 2}</strong> MCQs
-          </span>
+        <ArrowRight size={16} />
+        <div>
+          <span>02 · Deploy</span>
+          <strong>Containers, CI/CD, traces</strong>
         </div>
-      </div>
-
-      <div className="module-grid">
-        {modules.map((module, index) => (
-          <ModuleCard
-            key={module.id}
-            module={module}
-            index={index}
-            progress={progress}
-            onOpen={() => onOpenModule(index, module.topics[0].id)}
-          />
-        ))}
-      </div>
-    </section>
-
-    <section className="os-strip">
-      <div>
-        <span>01 · Build</span>
-        <strong>LLMs, APIs, RAG, agents</strong>
-      </div>
-      <ArrowRight size={16} />
-      <div>
-        <span>02 · Deploy</span>
-        <strong>Containers, CI/CD, traces</strong>
-      </div>
-      <ArrowRight size={16} />
-      <div>
-        <span>03 · Solve</span>
-        <strong>Scope, security, handover</strong>
-      </div>
-    </section>
-  </div>
-);
+        <ArrowRight size={16} />
+        <div>
+          <span>03 · Solve</span>
+          <strong>Scope, security, handover</strong>
+        </div>
+      </section>
+    </div>
+  );
 }
 
 function GoalGlyph({ goal }: { goal: Profile['goal'] }) {
