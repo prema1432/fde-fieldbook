@@ -10,21 +10,21 @@ import {
   Clock3,
   FolderKanban,
   Languages,
+  Layers,
   ListChecks,
   Pause,
   Sparkles,
   Target,
   Volume2,
 } from 'lucide-react';
-import type { CourseModule, Profile, Progress } from '../data/types';
-import { moduleProgress, trackLabel } from '../data/course';
+import type { CourseModule, Progress, Topic, Track } from '../data/types';
+import { moduleProgress } from '../data/course';
 import { AnimationPanel } from './Animations';
 import { LiveExample } from './Examples';
 import { Playground } from './Playground';
 import { Quiz } from './Quiz';
 
 interface ModuleViewProps {
-  profile: Profile;
   module: CourseModule;
   moduleIndex: number;
   activeTopicId: string;
@@ -37,8 +37,79 @@ interface ModuleViewProps {
   onPlaygroundPass: (topicId: string) => void;
 }
 
+const TRACK_ORDER: Track[] = ['early', 'senior'];
+
+const TRACK_META: Record<Track, { label: string; short: string; headline: string }> = {
+  early: {
+    label: 'Before 6 years',
+    short: 'Foundation',
+    headline: 'Build the base, then connect the pieces',
+  },
+  senior: {
+    label: '6+ years',
+    short: 'Leadership',
+    headline: 'Lead the engagement from the first call',
+  },
+};
+
+function topicDepth(topic: Topic, module: CourseModule, track: Track): { title: string; detail: string }[] {
+  const checks = topic.playground.tests.length;
+  const points = topic.bullets.map((bullet, index) => `Point ${index + 1}: ${bullet}`).join(' ');
+
+  if (track === 'early') {
+    return [
+      {
+        title: 'Start with the core idea',
+        detail: `${topic.lens.early} ${topic.summary}`,
+      },
+      {
+        title: 'Understand every point',
+        detail: points,
+      },
+      {
+        title: 'Practice step by step',
+        detail: `Open "${topic.example.title}" and change one input at a time. Then complete the playground "${topic.playground.title}" until all ${checks} checks pass.`,
+      },
+      {
+        title: 'Prove you can explain it',
+        detail: `Watch "${topic.animation.title}" and explain it in your own words. Then answer both MCQs. If an answer is wrong, read the explanation before trying again.`,
+      },
+      {
+        title: 'Use it in the project',
+        detail: `${module.project.name}: ${module.project.angle.early}`,
+      },
+    ];
+  }
+
+  return [
+    {
+      title: 'Set the decision frame',
+      detail: `${topic.lens.senior} ${topic.summary}`,
+    },
+    {
+      title: 'Pressure-test each point',
+      detail: `Review these points as a design review. ${points} For each point, ask what changes at 10x load, where cost grows, and what risk a client CTO will ask about.`,
+    },
+    {
+      title: 'Test the assumptions',
+      detail: `Open "${topic.example.title}" and change the inputs until the failure mode is visible. In the playground "${topic.playground.title}", pass all ${checks} checks and note which edge case matters most in production.`,
+    },
+    {
+      title: 'Check the delivery contract',
+      detail: `Explain "${topic.animation.title}" in one minute and answer both MCQs. Write one sentence on how you would verify this with logs, traces or an eval gate.`,
+    },
+    {
+      title: 'Lead the project angle',
+      detail: `${module.project.name}: ${module.project.angle.senior}`,
+    },
+  ];
+}
+
+function TrackIcon({ track }: { track: Track }) {
+  return track === 'early' ? <Target size={18} /> : <Layers size={18} />;
+}
+
 export function ModuleView({
-  profile,
   module,
   moduleIndex,
   activeTopicId,
@@ -106,16 +177,31 @@ export function ModuleView({
         </div>
       </header>
 
-      <div className="lens-banner">
-        <span className="lens-icon">
-          <Target size={18} />
-        </span>
-        <div>
-          <span className="eyebrow">Your lens · {trackLabel(profile.track)} track</span>
-          <p>{module.lens[profile.track]}</p>
+      <section className="track-banner-grid" aria-label="Module guidance for both tracks">
+        <div className="track-banner-heading">
+          <span className="eyebrow">
+            <Sparkles size={13} /> Both tracks are open
+          </span>
+          <h2>Section-wise depth for Before 6 years and 6+ years.</h2>
         </div>
-        <span className="lens-track-pill">{profile.track === 'early' ? 'Foundation' : 'Leadership'}</span>
-      </div>
+        {TRACK_ORDER.map((track) => (
+          <article key={track} className={`track-banner track-${track}`}>
+            <div className="track-banner-top">
+              <span className="lens-icon">
+                <TrackIcon track={track} />
+              </span>
+              <div>
+                <span className="eyebrow">
+                  {TRACK_META[track].short} · {track === 'early' ? 'Section 1' : 'Section 2'}
+                </span>
+                <strong>{TRACK_META[track].label}</strong>
+              </div>
+              <span className="lens-track-pill">{TRACK_META[track].headline}</span>
+            </div>
+            <p>{module.lens[track]}</p>
+          </article>
+        ))}
+      </section>
 
       <StoryPanel module={module} />
 
@@ -190,12 +276,6 @@ export function ModuleView({
               </ul>
             </div>
             <aside className="lesson-side">
-              <div className="lens-callout">
-                <span className="eyebrow">
-                  <Target size={13} /> Your {profile.track === 'early' ? 'foundation' : '6+'} lens
-                </span>
-                <p>{topic.lens[profile.track]}</p>
-              </div>
               <div className="terms-card">
                 <span className="eyebrow">Words to keep</span>
                 <dl>
@@ -209,6 +289,8 @@ export function ModuleView({
               </div>
             </aside>
           </div>
+
+          <TrackDepthSections module={module} topic={topic} />
 
           <AnimationPanel spec={topic.animation} />
           <LiveExample spec={topic.example} />
@@ -261,7 +343,7 @@ export function ModuleView({
         </article>
       </section>
 
-      <ProjectPanel module={module} profile={profile} complete={stats.done === stats.total} />
+      <ProjectPanel module={module} complete={stats.done === stats.total} />
 
       <div className="module-pager">
         {prevModule !== null ? (
@@ -294,6 +376,47 @@ export function ModuleView({
         )}
       </div>
     </div>
+  );
+}
+
+function TrackDepthSections({ module, topic }: { module: CourseModule; topic: Topic }) {
+  return (
+    <section className="depth-section" aria-label="Section-wise depth for both tracks">
+      <div className="depth-head">
+        <div>
+          <span className="eyebrow">
+            <BookOpen size={13} /> Detail depth for each track
+          </span>
+          <h3>Read both sections, then practice.</h3>
+        </div>
+        <p>Every topic has a Before 6 years section and a 6+ years section. Both stay open.</p>
+      </div>
+      <div className="depth-grid">
+        {TRACK_ORDER.map((track) => (
+          <article key={track} className={`depth-card depth-${track}`}>
+            <div className="depth-card-head">
+              <span className="depth-number">{track === 'early' ? '01' : '02'}</span>
+              <div>
+                <span className="eyebrow">{TRACK_META[track].short}</span>
+                <h4>{TRACK_META[track].label}</h4>
+              </div>
+            </div>
+            <p className="depth-lens">{topic.lens[track]}</p>
+            <ol className="depth-list">
+              {topicDepth(topic, module, track).map((step, index) => (
+                <li key={step.title}>
+                  <span>{String(index + 1).padStart(2, '0')}</span>
+                  <div>
+                    <strong>{step.title}</strong>
+                    <p>{step.detail}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </article>
+        ))}
+      </div>
+    </section>
   );
 }
 
@@ -396,7 +519,7 @@ function StoryPanel({ module }: { module: CourseModule }) {
   );
 }
 
-function ProjectPanel({ module, profile, complete }: { module: CourseModule; profile: Profile; complete: boolean }) {
+function ProjectPanel({ module, complete }: { module: CourseModule; complete: boolean }) {
   const project = module.project;
   return (
     <section className="project-card" id="project">
@@ -415,11 +538,15 @@ function ProjectPanel({ module, profile, complete }: { module: CourseModule; pro
         </div>
         <h2>{project.name}</h2>
         <p>{project.brief}</p>
-        <div className="lens-callout project-lens">
-          <span className="eyebrow">
-            <Target size={13} /> How to pitch it on your {trackLabel(profile.track)} track
-          </span>
-          <p>{project.angle[profile.track]}</p>
+        <div className="project-lens-grid">
+          {TRACK_ORDER.map((track) => (
+            <div key={track} className={`lens-callout project-lens project-lens-${track}`}>
+              <span className="eyebrow">
+                <TrackIcon track={track} /> {TRACK_META[track].label}
+              </span>
+              <p>{project.angle[track]}</p>
+            </div>
+          ))}
         </div>
       </div>
       <div className="project-lists">
