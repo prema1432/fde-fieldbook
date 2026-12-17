@@ -1,42 +1,30 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { CheckCircle2, ChevronRight, House, Menu, Pencil, SlidersHorizontal, Sparkles, X } from 'lucide-react';
-import type { CourseModule, Profile, Progress, Track } from './data/types';
+import { CheckCircle2, ChevronRight, House, Menu, Sparkles, X } from 'lucide-react';
+import type { CourseModule, Profile, Progress } from './data/types';
 import {
   getRecommendation,
-  goalShort,
   initials,
   moduleProgress,
   modules,
-  trackLabel,
   type Recommendation,
 } from './data/course';
 import { Dashboard } from './components/Dashboard';
 import { ModuleView } from './components/ModuleView';
-import { Onboarding } from './components/Onboarding';
+import { PinGate } from './components/PinGate';
 
-const PROFILE_KEY = 'fde-fieldbook-profile-v1';
+const ACCESS_KEY = 'fde-fieldbook-access-v1';
 const PROGRESS_KEY = 'fde-fieldbook-progress-v1';
 
-const DEFAULT_PROFILE: Profile = { name: 'Premanath', track: 'early', goal: 'ship', minutes: 120 };
+const PROFILE: Profile = { name: 'Premanath', track: 'early', goal: 'ship', minutes: 120 };
 const EMPTY_PROGRESS: Progress = { completed: [], playgrounds: [], quiz: {} };
 
 type Route = { view: 'home' } | { view: 'module'; moduleIndex: number; topicId: string };
 
-function loadProfile(): Profile | null {
+function loadUnlocked(): boolean {
   try {
-    const raw = localStorage.getItem(PROFILE_KEY);
-    if (!raw) return null;
-    const data = JSON.parse(raw);
-    if (!data || typeof data !== 'object') return null;
-    const goals = ['ship', 'lead', 'agents', 'interview'];
-    return {
-      name: typeof data.name === 'string' && data.name.trim() ? data.name : 'Premanath',
-      track: data.track === 'senior' ? 'senior' : 'early',
-      goal: goals.includes(data.goal) ? data.goal : 'ship',
-      minutes: [20, 45, 60, 120].includes(Number(data.minutes)) ? Number(data.minutes) : 120,
-    };
+    return localStorage.getItem(ACCESS_KEY) === 'granted';
   } catch {
-    return null;
+    return false;
   }
 }
 
@@ -80,36 +68,23 @@ function parseHashString(hash: string): Route {
 }
 
 export default function App() {
-  const [profile, setProfile] = useState<Profile | null>(loadProfile);
-  const [showOnboarding, setShowOnboarding] = useState<boolean>(() => loadProfile() === null);
+  const [unlocked, setUnlocked] = useState<boolean>(loadUnlocked);
   const [progress, setProgress] = useState<Progress>(loadProgress);
   const [route, setRoute] = useState<Route>(() => parseHashString(window.location.hash));
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const toastTimer = useRef<number | null>(null);
 
-  const activeProfile = profile ?? DEFAULT_PROFILE;
   const recommendation = useMemo(
-    () => getRecommendation(activeProfile, progress.completed),
-    [activeProfile, progress.completed],
+    () => getRecommendation(PROFILE, progress.completed),
+    [progress.completed],
   );
 
-  const activeModule =
-    route.view === 'module' ? modules[route.moduleIndex] : null;
+  const activeModule = route.view === 'module' ? modules[route.moduleIndex] : null;
   const routeTopicId = route.view === 'module' ? route.topicId : '';
   const activeTopic = activeModule
     ? activeModule.topics.find((topic) => topic.id === routeTopicId) ?? activeModule.topics[0]
     : null;
-
-  useEffect(() => {
-    if (profile) {
-      try {
-        localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
-      } catch {
-        /* Storage can be blocked by the browser. The app still works for this session. */
-      }
-    }
-  }, [profile]);
 
   useEffect(() => {
     try {
@@ -133,6 +108,19 @@ export default function App() {
       if (toastTimer.current) window.clearTimeout(toastTimer.current);
     };
   }, []);
+
+  function unlock() {
+    try {
+      localStorage.setItem(ACCESS_KEY, 'granted');
+    } catch {
+      /* Storage can be blocked. The app still unlocks for this session. */
+    }
+    setUnlocked(true);
+  }
+
+  if (!unlocked) {
+    return <PinGate onUnlock={unlock} />;
+  }
 
   function showToast(message: string) {
     setToast(message);
@@ -172,26 +160,6 @@ export default function App() {
     navigate(`#/module/${route.moduleIndex + 1}/${topicId}`);
   }
 
-  function handleSaveProfile(next: Profile) {
-    setProfile(next);
-    setShowOnboarding(false);
-    showToast(`Path built for ${next.name}. Your route is ready.`);
-    const nextRec = getRecommendation(next, progress.completed);
-    if (nextRec) {
-      openModule(nextRec.moduleIndex, nextRec.topicId);
-    }
-  }
-
-  function handleCloseOnboarding() {
-    setShowOnboarding(false);
-  }
-
-  function handleSetTrack(track: Track) {
-    if (activeProfile.track === track) return;
-    setProfile((previous) => ({ ...(previous ?? DEFAULT_PROFILE), track }));
-    showToast(`Switched to the ${trackLabel(track)} track. Your route is updated.`);
-  }
-
   function handlePlaygroundPass(topicId: string) {
     if (progress.playgrounds.includes(topicId)) return;
     setProgress((previous) =>
@@ -224,14 +192,13 @@ export default function App() {
   return (
     <div className="app-shell" data-route={route.view === 'module' ? `module-${route.moduleIndex + 1}` : 'home'}>
       <Sidebar
-        profile={activeProfile}
+        profile={PROFILE}
         completed={progress.completed}
         activeModuleIndex={route.view === 'module' ? route.moduleIndex : null}
         recommendation={recommendation}
         open={sidebarOpen}
         onHome={goHome}
         onOpenModule={openModule}
-        onEditProfile={() => setShowOnboarding(true)}
         onClose={() => setSidebarOpen(false)}
       />
       {sidebarOpen && <button type="button" className="sidebar-scrim" aria-label="Close menu" onClick={() => setSidebarOpen(false)} />}
@@ -264,45 +231,25 @@ export default function App() {
             </nav>
           </div>
           <div className="topbar-right">
-            <div className="mini-track-switch" role="group" aria-label="Experience track">
-              <button
-                type="button"
-                className={activeProfile.track === 'early' ? 'active' : ''}
-                aria-pressed={activeProfile.track === 'early'}
-                onClick={() => handleSetTrack('early')}
-              >
-                &lt; 6 yrs
-              </button>
-              <button
-                type="button"
-                className={activeProfile.track === 'senior' ? 'active' : ''}
-                aria-pressed={activeProfile.track === 'senior'}
-                onClick={() => handleSetTrack('senior')}
-              >
-                6+ yrs
-              </button>
+            <div className="topbar-note">
+              <span className="status-dot good">Full access</span>
+              <span>120 min/day</span>
             </div>
-            <button type="button" className="btn btn-ghost btn-sm personalize-btn" onClick={() => setShowOnboarding(true)}>
-              <SlidersHorizontal size={15} /> <span>Personalize</span>
-            </button>
           </div>
         </header>
 
         <main className="page-content">
           {route.view === 'home' || !activeModule || !activeTopic ? (
             <Dashboard
-              profile={activeProfile}
+              profile={PROFILE}
               progress={progress}
               recommendation={recommendation}
               onStartTopic={startRecommendation}
               onOpenModule={openModule}
-              onSetTrack={handleSetTrack}
-              onEditProfile={() => setShowOnboarding(true)}
             />
           ) : (
             <ModuleView
               key={activeModule.id}
-              profile={activeProfile}
               module={activeModule}
               moduleIndex={route.moduleIndex}
               activeTopicId={activeTopic.id}
@@ -332,15 +279,6 @@ export default function App() {
           <span>{toast}</span>
         </div>
       )}
-
-      {showOnboarding && (
-        <Onboarding
-          initial={profile}
-          canClose={profile !== null}
-          onSave={handleSaveProfile}
-          onClose={handleCloseOnboarding}
-        />
-      )}
     </div>
   );
 }
@@ -353,7 +291,6 @@ function Sidebar({
   open,
   onHome,
   onOpenModule,
-  onEditProfile,
   onClose,
 }: {
   profile: Profile;
@@ -363,7 +300,6 @@ function Sidebar({
   open: boolean;
   onHome: () => void;
   onOpenModule: (moduleIndex: number, topicId?: string) => void;
-  onEditProfile: () => void;
   onClose: () => void;
 }) {
   return (
@@ -420,16 +356,13 @@ function Sidebar({
       </nav>
 
       <div className="side-foot">
-        <button type="button" className="side-profile" onClick={onEditProfile}>
+        <div className="side-profile side-profile-static">
           <span className="avatar">{initials(profile.name)}</span>
           <span className="side-profile-text">
             <strong>{profile.name}</strong>
-            <small>
-              {trackLabel(profile.track)} · {goalShort(profile.goal)}
-            </small>
+            <small>120 min/day · Both tracks</small>
           </span>
-          <Pencil size={14} />
-        </button>
+        </div>
         <p className="side-note">Progress is saved in this browser.</p>
       </div>
     </aside>
