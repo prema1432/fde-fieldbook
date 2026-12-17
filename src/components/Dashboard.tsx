@@ -401,7 +401,7 @@ function ModuleCard({
         <span className="module-icon">
           <Icon size={21} strokeWidth={1.8} />
         </span>
-        <span className="module-number">{String(module.number).padStart(2, '0')}</span>
+        <span className="module-number" aria-hidden="true">{String(module.number).padStart(2, '0')}</span>
       </span>
       <span className="module-weeks">{module.weeks}</span>
       <span className="module-title">{module.title}</span>
