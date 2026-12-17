@@ -1,5 +1,6 @@
 import type { CourseModule, Goal, Profile, Topic, Track } from './types';
 import { module1 } from './module1';
+import { terminologyTopic } from './terminologyTopic';
 import { module2 } from './module2';
 import { module3 } from './module3';
 import { module4 } from './module4';
@@ -9,7 +10,7 @@ import { module7 } from './module7';
 import { module8 } from './module8';
 
 export const modules: CourseModule[] = [
-  module1,
+  { ...module1, topics: [terminologyTopic, ...module1.topics] },
   module2,
   module3,
   module4,
