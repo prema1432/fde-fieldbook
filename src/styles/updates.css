@@ -1,0 +1,581 @@
+/* PIN access, dual-track depth sections and static profile */
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.side-profile-static {
+  cursor: default;
+}
+
+.side-profile-static:hover {
+  border-color: var(--line);
+}
+
+.topbar-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* PIN gate */
+.pin-gate {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  padding: 24px;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 70% 50% at 78% 0%, rgba(62, 230, 164, 0.11), transparent 60%),
+    radial-gradient(ellipse 55% 45% at 4% 100%, rgba(122, 167, 255, 0.09), transparent 62%),
+    var(--bg);
+}
+
+.pin-gate-glow {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(70vw, 640px);
+  height: min(70vw, 640px);
+  border-radius: 50%;
+  background: rgba(62, 230, 164, 0.07);
+  filter: blur(90px);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.pin-card {
+  position: relative;
+  width: min(100%, 560px);
+  padding: 32px;
+  border: 1px solid var(--line-strong);
+  border-radius: 28px;
+  background:
+    radial-gradient(circle at 100% 0%, rgba(62, 230, 164, 0.1), transparent 42%),
+    linear-gradient(160deg, #111b1e, #0a1012);
+  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.55);
+  animation: modalIn 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.pin-brand {
+  margin-bottom: 28px;
+}
+
+.pin-icon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  margin-bottom: 18px;
+  border: 1px solid rgba(62, 230, 164, 0.3);
+  border-radius: 16px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.pin-card h1 {
+  margin: 0 0 12px;
+  font-family: var(--display);
+  font-size: clamp(1.75rem, 4vw, 2.25rem);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1.08;
+}
+
+.pin-copy {
+  margin: 0;
+  color: var(--muted-light);
+  font-size: 0.88rem;
+  line-height: 1.65;
+}
+
+.pin-entry-row {
+  display: flex;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+.pin-input {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  padding: 12px 14px;
+  background: #070c0e;
+  color: #e5eeea;
+  font-family: var(--mono);
+  font-size: 1.3rem;
+  letter-spacing: 0.42em;
+  text-align: center;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.pin-input:focus {
+  border-color: rgba(62, 230, 164, 0.55);
+  box-shadow: 0 0 0 3px rgba(62, 230, 164, 0.09);
+}
+
+.pin-input::placeholder {
+  color: #3c4e47;
+}
+
+.pin-submit {
+  flex-shrink: 0;
+}
+
+.pin-error {
+  margin: 10px 0 0;
+  color: #ffb1b1;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.pin-benefits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  margin-top: 22px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.72rem;
+  line-height: 1.5;
+}
+
+.pin-benefits span {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.pin-benefits svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--accent);
+}
+
+/* Dashboard dual-track briefs and routes */
+.track-open-note {
+  color: #8fa49c;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: none;
+}
+
+.track-card-static {
+  align-items: flex-start;
+  cursor: default;
+}
+
+.track-card-static:hover {
+  transform: none;
+  border-color: var(--line);
+}
+
+.track-card-static.early {
+  border-color: rgba(62, 230, 164, 0.32);
+  background: rgba(62, 230, 164, 0.045);
+}
+
+.track-card-static.senior {
+  border-color: rgba(122, 167, 255, 0.32);
+  background: rgba(122, 167, 255, 0.045);
+}
+
+.track-card-static .static-dot {
+  margin-top: 4px;
+  border-color: var(--accent);
+}
+
+.track-card-static.senior .static-dot {
+  border-color: #7aa7ff;
+  background: rgba(122, 167, 255, 0.85);
+}
+
+.track-card-static .static-dot::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.track-card-static .track-detail {
+  margin-top: 6px;
+  color: #94aaa2;
+  line-height: 1.5;
+}
+
+.route-open-note {
+  padding: 4px 8px;
+  border: 1px solid rgba(62, 230, 164, 0.24);
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.63rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.route-lanes {
+  display: grid;
+  gap: 14px;
+  margin-top: 16px;
+}
+
+.route-lane {
+  padding: 13px 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.022);
+}
+
+.route-lane-early {
+  border-color: rgba(62, 230, 164, 0.2);
+}
+
+.route-lane-senior {
+  border-color: rgba(122, 167, 255, 0.2);
+}
+
+.route-lane-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+
+.route-lane-head strong {
+  color: #e5efeb;
+  font-size: 0.8rem;
+}
+
+.route-lane-head small {
+  color: var(--muted);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.route-lane > p {
+  margin: 0 0 10px;
+  color: var(--muted);
+  font-size: 0.74rem;
+  line-height: 1.5;
+}
+
+.route-lane .route-flow {
+  margin-bottom: 0;
+}
+
+/* Module dual-track guidance */
+.track-banner-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.track-banner-heading {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.track-banner-heading .eyebrow {
+  margin-bottom: 4px;
+}
+
+.track-banner-heading h2 {
+  margin: 0;
+  font-family: var(--display);
+  font-size: clamp(1.15rem, 2.2vw, 1.45rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.track-banner {
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.track-banner.track-early {
+  border-color: rgba(62, 230, 164, 0.24);
+  background: linear-gradient(150deg, rgba(62, 230, 164, 0.07), rgba(62, 230, 164, 0.015));
+}
+
+.track-banner.track-senior {
+  border-color: rgba(122, 167, 255, 0.24);
+  background: linear-gradient(150deg, rgba(122, 167, 255, 0.08), rgba(122, 167, 255, 0.015));
+}
+
+.track-banner-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.track-banner-top > div {
+  flex: 1;
+  min-width: 150px;
+}
+
+.track-banner-top .eyebrow {
+  margin-bottom: 2px;
+}
+
+.track-banner-top strong {
+  display: block;
+  color: #eef6f3;
+  font-size: 0.9rem;
+}
+
+.track-banner p {
+  margin: 0;
+  color: #d0ded8;
+  font-size: 0.85rem;
+  line-height: 1.62;
+}
+
+.track-banner .lens-track-pill {
+  white-space: normal;
+  line-height: 1.35;
+}
+
+.depth-section {
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background:
+    radial-gradient(circle at 100% 0%, rgba(122, 167, 255, 0.07), transparent 38%),
+    rgba(255, 255, 255, 0.018);
+}
+
+.depth-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px 18px;
+  margin-bottom: 16px;
+}
+
+.depth-head .eyebrow {
+  margin-bottom: 4px;
+}
+
+.depth-head h3 {
+  margin: 0;
+  font-family: var(--display);
+  font-size: 1.2rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.depth-head > p {
+  max-width: 420px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.76rem;
+  line-height: 1.55;
+}
+
+.depth-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.depth-card {
+  padding: 17px;
+  border: 1px solid var(--line);
+  border-radius: 17px;
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.depth-card.depth-early {
+  border-color: rgba(62, 230, 164, 0.22);
+}
+
+.depth-card.depth-senior {
+  border-color: rgba(122, 167, 255, 0.22);
+}
+
+.depth-card-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.depth-number {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.68rem;
+}
+
+.depth-card-head .eyebrow {
+  margin-bottom: 1px;
+}
+
+.depth-card.depth-senior .eyebrow {
+  color: #9dbbff;
+}
+
+.depth-card-head h4 {
+  margin: 0;
+  font-family: var(--display);
+  font-size: 1rem;
+  font-weight: 600;
+  color: #eef6f3;
+}
+
+.depth-lens {
+  margin: 0 0 12px;
+  padding: 10px 11px;
+  border-left: 2px solid rgba(62, 230, 164, 0.55);
+  border-radius: 0 9px 9px 0;
+  background: rgba(255, 255, 255, 0.025);
+  color: #d6e3de;
+  font-size: 0.82rem;
+  line-height: 1.6;
+}
+
+.depth-senior .depth-lens {
+  border-left-color: rgba(122, 167, 255, 0.65);
+}
+
+.depth-list {
+  display: grid;
+  gap: 11px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.depth-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+}
+
+.depth-list li > span {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: #7e978e;
+  font-family: var(--mono);
+  font-size: 0.64rem;
+}
+
+.depth-list li strong {
+  display: block;
+  margin-bottom: 3px;
+  color: #dce8e4;
+  font-size: 0.79rem;
+}
+
+.depth-list li p {
+  margin: 0;
+  color: #a8bbb4;
+  font-size: 0.77rem;
+  line-height: 1.6;
+}
+
+.project-lens-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.project-lens-grid .lens-callout {
+  padding: 13px;
+}
+
+.project-lens-grid .project-lens-senior {
+  border-color: rgba(62, 230, 164, 0.22);
+  background: linear-gradient(150deg, rgba(62, 230, 164, 0.07), rgba(62, 230, 164, 0.015));
+}
+
+.project-lens-grid .project-lens-senior .eyebrow {
+  color: var(--accent);
+}
+
+.project-lens-grid .project-lens-senior p {
+  color: #d6e7e0;
+}
+
+@media (max-width: 1180px) {
+  .lesson-side {
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 760px) {
+  .track-switch-grid,
+  .depth-grid,
+  .track-banner-grid,
+  .project-lens-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .pin-gate {
+    padding: 14px;
+  }
+
+  .pin-card {
+    padding: 24px 18px;
+    border-radius: 22px;
+  }
+
+  .pin-entry-row {
+    flex-direction: column;
+  }
+
+  .pin-submit {
+    width: 100%;
+  }
+
+  .topbar-note > span:last-child {
+    display: none;
+  }
+
+  .depth-section {
+    padding: 15px;
+  }
+}
